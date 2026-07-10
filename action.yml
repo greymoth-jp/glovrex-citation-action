@@ -36,8 +36,8 @@ inputs:
   signing-key:
     description: >-
       PEM-encoded Ed25519 private key to sign the verdict-as-data artifact
-      with. Pass it as a repo secret, e.g.
-      `signing-key: ${{ secrets.GLOVREX_SIGNING_KEY }}`. A verdict signed
+      with. Store the PEM in a repository secret (for example
+      GLOVREX_SIGNING_KEY) and pass it via this input. A verdict signed
       this way carries your key's identity: anyone who already trusts your
       public key can confirm a given verdict actually came from you.
 
