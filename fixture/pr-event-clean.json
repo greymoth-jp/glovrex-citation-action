@@ -1,0 +1,17 @@
+{
+  "action": "opened",
+  "number": 44,
+  "pull_request": {
+    "number": 44,
+    "title": "Bump cache TTL, fix flaky retry test",
+    "body": "## Summary\nBumps the internal cache TTL and fixes a flaky retry test.\n\n## Changes\n- Cache TTL from 60s to 120s (see CHANGELOG v2.4.6)\n- Retry backoff cap raised to 8000ms\n- Closes #2406, relates to #1911\n- Build 2026.10425 passed CI before this was opened\n\n## Test plan\n- `npm test` green locally, 14.811% coverage delta\n- Verified on Node 20.6.0",
+    "html_url": "https://github.com/greymoth-jp/example-repo/pull/44",
+    "state": "open",
+    "user": { "login": "example-contributor" }
+  },
+  "repository": {
+    "full_name": "greymoth-jp/example-repo",
+    "html_url": "https://github.com/greymoth-jp/example-repo",
+    "private": false
+  }
+}

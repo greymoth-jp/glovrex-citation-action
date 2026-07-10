@@ -1,0 +1,17 @@
+{
+  "action": "opened",
+  "number": 42,
+  "pull_request": {
+    "number": 42,
+    "title": "Add semantic-entropy hallucination heuristic",
+    "body": "This PR adds a hallucination-detection heuristic based on prior work.\n\n**Reference**: Semantic Entropy Probes: Robust and Cheap Hallucination Detection in LLMs (arXiv:2406.15927)\n\nSee the linked paper for the entropy-probe formulation this implements.",
+    "html_url": "https://github.com/greymoth-jp/example-repo/pull/42",
+    "state": "open",
+    "user": { "login": "example-contributor" }
+  },
+  "repository": {
+    "full_name": "greymoth-jp/example-repo",
+    "html_url": "https://github.com/greymoth-jp/example-repo",
+    "private": false
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "action": "opened",
+  "number": 43,
+  "pull_request": {
+    "number": 43,
+    "title": "Document confidence-estimation approach",
+    "body": "This PR documents our confidence-estimation approach.\n\n**Prior work**: ADVICE: Answer-Dependent Verbalized Confidence Estimation (arXiv:2509.21999)\n\nWe build on the verbalized-confidence framing from that paper.",
+    "html_url": "https://github.com/greymoth-jp/example-repo/pull/43",
+    "state": "open",
+    "user": { "login": "example-contributor" }
+  },
+  "repository": {
+    "full_name": "greymoth-jp/example-repo",
+    "html_url": "https://github.com/greymoth-jp/example-repo",
+    "private": false
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "action": "opened",
+  "number": 45,
+  "pull_request": {
+    "number": 45,
+    "title": "Reference BERT pre-training in the tokenizer notes",
+    "body": "This PR adds a note on the pre-training objective our tokenizer choices build on.\n\n**Reference**: BERT: Pre-training of Deep Bidirectional Transformers (https://arxiv.org/abs/1810.04805v2)\n\nThe claimed title above stops short of the real one -- it keeps going past \"Transformers\".",
+    "html_url": "https://github.com/greymoth-jp/example-repo/pull/45",
+    "state": "open",
+    "user": { "login": "example-contributor" }
+  },
+  "repository": {
+    "full_name": "greymoth-jp/example-repo",
+    "html_url": "https://github.com/greymoth-jp/example-repo",
+    "private": false
+  }
+}
