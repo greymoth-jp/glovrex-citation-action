@@ -16,6 +16,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 import { extractCitations, checkCitations, memoryCitationCache, MATCH_THRESHOLD } from './lib/citationChecker.mjs';
 import { listChangedMarkdownAdditions, postPrComment } from './lib/githubApi.mjs';
@@ -114,6 +115,30 @@ function buildComment(counts, results) {
   return lines.join('\n');
 }
 
+// Posts the comment, but never lets a failed post fail the check run. The
+// common cause is a pull_request (not pull_request_target) event on a fork
+// PR: GITHUB_TOKEN is read-only there, and the comment POST comes back 403.
+// On any failure this prints the comment that would have been posted and
+// moves on -- the citation result itself is still valid, and a green run
+// with a printed comment beats a red ✗ on a contributor's PR over something
+// this action can't control. fail-on-mismatch (checked separately by the
+// caller) is the only thing that should ever fail this check.
+// opts.postPrComment lets scripts/verify.mjs inject a mocked implementation.
+export async function postCommentOrPrint(owner, repo, number, token, commentBody, opts = {}) {
+  const post = opts.postPrComment ?? postPrComment;
+  try {
+    await post(owner, repo, number, token, commentBody);
+    log('comment posted to PR');
+    return { posted: true };
+  } catch (err) {
+    log(`warning: could not post PR comment (${err.message}) -- printing it instead`);
+    console.log('\n----- BEGIN PR COMMENT (post failed, printed instead) -----');
+    console.log(commentBody);
+    console.log('----- END PR COMMENT (post failed, printed instead) -----\n');
+    return { posted: false, error: err };
+  }
+}
+
 async function main() {
   const tokenInput = readInput('github-token');
   const dryRunInput = readInput('dry-run') === 'true';
@@ -186,8 +211,7 @@ async function main() {
       console.log(commentBody);
       console.log('----- END PR COMMENT (dry-run) -----\n');
     } else {
-      await postPrComment(ctx.owner, ctx.repo, ctx.number, tokenInput, commentBody);
-      log('comment posted to PR');
+      await postCommentOrPrint(ctx.owner, ctx.repo, ctx.number, tokenInput, commentBody);
     }
   }
 
@@ -199,7 +223,14 @@ async function main() {
   process.exitCode = 0;
 }
 
-main().catch((err) => {
-  console.error(`[glovrex-citation-action] fatal: ${err.stack ?? err.message}`);
-  process.exitCode = 1;
-});
+// Guarded so `import { postCommentOrPrint } from '../index.mjs'` (used by
+// scripts/verify.mjs to test the fork-PR degrade path with a mocked
+// postPrComment) doesn't also run the whole action as a side effect -- only
+// run main() when this file is the process entry point, exactly like the
+// Actions runner and `node index.mjs` invoke it.
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  main().catch((err) => {
+    console.error(`[glovrex-citation-action] fatal: ${err.stack ?? err.message}`);
+    process.exitCode = 1;
+  });
+}

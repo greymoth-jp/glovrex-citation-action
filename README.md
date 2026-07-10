@@ -27,11 +27,13 @@ The only outbound calls it makes are to `export.arxiv.org` and `doi.org`, the of
 
 ## Install
 
+Recommended, so PRs from forks get a comment too:
+
 ```yaml
 # .github/workflows/citation-check.yml
 name: citation-check
 on:
-  pull_request:
+  pull_request_target:
     types: [opened, synchronize, reopened, edited]
 
 permissions:
@@ -46,7 +48,17 @@ jobs:
           github-token: ${{ github.token }}
 ```
 
-Leave out `github-token` (or run somewhere no token is available, e.g. a fork PR without secrets) and the action still runs the full extraction and resolution. It just prints the comment to the workflow log instead of posting it.
+`pull_request_target` runs with a token that can write a comment even on a fork PR, which a plain `pull_request` event's token can't do. `pull_request_target` is usually flagged as risky because it can check out and run a fork's code with that elevated token -- this action never does either, it only reads the PR body and diff through the GitHub API and calls `export.arxiv.org` / `doi.org`, so that specific risk doesn't apply here.
+
+If you'd rather stay conservative, the plain `pull_request` event works too, with one tradeoff: on a fork PR, `GITHUB_TOKEN` is read-only there, so the comment POST comes back 403. The action degrades gracefully when that happens -- it still runs the full check, prints the comment to the workflow log instead of posting it, and the run stays green.
+
+```yaml
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+```
+
+Leave out `github-token` entirely (or run somewhere no token is available) and the action always runs this way regardless of which event you pick: full extraction and resolution, comment printed to the log instead of posted.
 
 ## Inputs
 

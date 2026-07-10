@@ -22,6 +22,11 @@
 //   C. Independently re-verifies the Ed25519 signature on every verdict
 //      artifact A produced, using verifyVerdict from lib/sign.mjs (not
 //      just trusting index.mjs's own "signed" log line).
+//   D. index.mjs's postCommentOrPrint against a mocked postPrComment that
+//      always returns 403 (what a fork PR on a plain pull_request event
+//      gets, since GITHUB_TOKEN is read-only there) -- proves the failure
+//      is swallowed (no throw), the comment gets printed instead, and the
+//      run does not fail over it.
 //
 //   node scripts/verify.mjs
 
@@ -34,6 +39,7 @@ import { fileURLToPath } from 'node:url';
 import { listChangedMarkdownAdditions, addedLinesFromPatch, postPrComment } from '../lib/githubApi.mjs';
 import { extractCitations } from '../lib/citationChecker.mjs';
 import { verifyVerdict } from '../lib/sign.mjs';
+import { postCommentOrPrint } from '../index.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, '..');
@@ -263,12 +269,47 @@ function sectionC(fixtureRuns) {
   }
 }
 
+// ── D. fork-PR graceful degrade: postPrComment mocked to return 403 ────────
+async function sectionD() {
+  console.log('\nD. postCommentOrPrint vs a postPrComment mocked to return 403 (fork PR on pull_request):');
+
+  const forbidden = async () => {
+    const err = new Error('GitHub comment POST 403 for acme/repo#7: Resource not accessible by integration');
+    throw err;
+  };
+
+  const logs = [];
+  const origLog = console.log;
+  console.log = (...args) => {
+    logs.push(args.join(' '));
+  };
+  let result;
+  let threw = null;
+  try {
+    result = await postCommentOrPrint('acme', 'repo', 7, 'fake-token', 'hello from verify.mjs section D', {
+      postPrComment: forbidden,
+    });
+  } catch (err) {
+    threw = err;
+  } finally {
+    console.log = origLog;
+  }
+
+  report('postCommentOrPrint does not throw when the post is forbidden (run stays exit 0)', threw === null, threw?.message);
+  report('postCommentOrPrint reports posted: false', result?.posted === false);
+  report('postCommentOrPrint returns the underlying error', result?.error?.message?.includes('403'));
+  report('warning log mentions the failure', logs.some((l) => l.includes('warning: could not post PR comment')));
+  report('comment body is printed as a fallback', logs.some((l) => l.includes('hello from verify.mjs section D')));
+  report('fallback output is bracketed by BEGIN/END markers', logs.some((l) => l.includes('BEGIN PR COMMENT (post failed, printed instead)')));
+}
+
 async function main() {
   console.log('glovrex-citation-action self-verification:');
   const fixtureRuns = sectionA();
   sectionKeySigning(fixtureRuns);
   await sectionB();
   sectionC(fixtureRuns);
+  await sectionD();
 
   console.log(`\n${failures === 0 ? 'ALL SECTIONS OK' : failures + ' FAILURE(S)'}`);
   process.exit(failures === 0 ? 0 : 1);
