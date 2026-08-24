@@ -43,7 +43,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: greymoth-jp/glovrex-citation-action@v0
+      - uses: mahirhir/glovrex-citation-action@v0
         with:
           github-token: ${{ github.token }}
 ```
@@ -89,6 +89,6 @@ No install step (`node` stdlib only). `node scripts/verify.mjs` runs the four fi
 
 The extraction and title-comparison logic here is ported from this org's `education-os` repo (`lib/triage/citationChecker.ts`, dialysis #8, 2026-07-10). Our own prior work, re-packaged as a zero-dependency Action with no coupling back to that repo.
 
-Seeded first on greymoth-jp's own OSS repos.
+Seeded first on mahirhir's own OSS repos.
 
 MIT.

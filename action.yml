@@ -4,7 +4,7 @@ description: >-
   markdown/docs, resolves each one against the real record, and posts one PR
   comment reporting MATCH / MISMATCH (possible fabrication) / unresolvable.
   Reads only this PR's content -- see README.md#data-egress.
-author: 'greymoth-jp'
+author: 'mahirhir'
 branding:
   icon: 'search'
   color: 'purple'

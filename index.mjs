@@ -22,7 +22,7 @@ import { extractCitations, checkCitations, memoryCitationCache, MATCH_THRESHOLD 
 import { listChangedMarkdownAdditions, postPrComment } from './lib/githubApi.mjs';
 import { signVerdict } from './lib/sign.mjs';
 
-const REPO_URL = 'https://github.com/greymoth-jp/glovrex-citation-action';
+const REPO_URL = 'https://github.com/mahirhir/glovrex-citation-action';
 const VERSION = '0.1.0';
 
 function log(msg) {
