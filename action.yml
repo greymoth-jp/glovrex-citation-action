@@ -1,9 +1,5 @@
 name: 'Glovrex Citation Check'
-description: >-
-  Extracts arXiv/DOI citations from a pull request's body and changed
-  markdown/docs, resolves each one against the real record, and posts one PR
-  comment reporting MATCH / MISMATCH (possible fabrication) / unresolvable.
-  Reads only this PR's content -- see README.md#data-egress.
+description: "Checks a PR's arXiv and DOI citations against the real record. Reports MATCH, MISMATCH or unresolvable. Reads only that PR."
 author: 'mahirhir'
 branding:
   icon: 'search'
